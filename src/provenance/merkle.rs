@@ -1,8 +1,8 @@
 //! Merkle tree over verification traces using SHA-256.
 
-use sha2::{Sha256, Digest};
-use alloc::vec::Vec;
 use crate::provenance::VerificationTrace;
+use alloc::vec::Vec;
+use sha2::{Digest, Sha256};
 
 /// SHA-256 hash output.
 pub type Hash = [u8; 32];
@@ -25,7 +25,10 @@ impl MerkleTree {
     /// Build from raw leaf hashes.
     pub fn from_hashes(hashes: Vec<Hash>) -> Self {
         let root = Self::compute_root(&hashes);
-        MerkleTree { leaves: hashes, root }
+        MerkleTree {
+            leaves: hashes,
+            root,
+        }
     }
 
     /// Empty tree with a zero root.
@@ -69,7 +72,11 @@ impl MerkleTree {
             let mut i = 0;
             while i < layer.len() {
                 let left = layer[i];
-                let right = if i + 1 < layer.len() { layer[i + 1] } else { left };
+                let right = if i + 1 < layer.len() {
+                    layer[i + 1]
+                } else {
+                    left
+                };
                 next.push(hash_pair(&left, &right));
                 i += 2;
             }

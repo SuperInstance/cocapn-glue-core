@@ -1,7 +1,7 @@
 //! PLATO sync payload with generation-based delta sync.
 
-use serde::{Serialize, Deserialize};
 use alloc::vec::Vec;
+use serde::{Deserialize, Serialize};
 
 /// Monotonically increasing generation ID for sync ordering.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]

@@ -5,7 +5,7 @@
 //! - Edge: UUID prefix
 //! - Thor: GPU UUID prefix
 
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
 
 /// 8-byte tier identifier. Fixed size, no heap.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -47,8 +47,10 @@ impl TierId {
 
 impl core::fmt::Debug for TierId {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        write!(f, "TierId({:02x}{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}{:02x})",
-            self.0[0], self.0[1], self.0[2], self.0[3],
-            self.0[4], self.0[5], self.0[6], self.0[7])
+        write!(
+            f,
+            "TierId({:02x}{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}{:02x})",
+            self.0[0], self.0[1], self.0[2], self.0[3], self.0[4], self.0[5], self.0[6], self.0[7]
+        )
     }
 }

@@ -19,7 +19,7 @@ pub fn deserialize_message(bytes: &[u8]) -> Result<WireMessage, postcard::Error>
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::wire::{TierId, Handshake, WireError};
+    use crate::wire::{Handshake, TierId, WireError};
     use alloc::vec;
 
     #[test]

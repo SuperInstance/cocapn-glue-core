@@ -1,7 +1,7 @@
 //! LRU tile cache for PLATO sync (std feature only).
 
-use alloc::vec::Vec;
 use crate::plato::SyncGeneration;
+use alloc::vec::Vec;
 
 /// A cached tile entry.
 #[derive(Clone, Debug)]
@@ -53,7 +53,8 @@ impl TileCache {
         }
         self.access_order.retain(|k| k != &room_id);
         self.access_order.push(room_id.clone());
-        self.entries.insert(room_id, CacheEntry { generation, data });
+        self.entries
+            .insert(room_id, CacheEntry { generation, data });
     }
 
     pub fn invalidate(&mut self, room_id: &[u8]) {

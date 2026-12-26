@@ -1,8 +1,8 @@
 //! Beacon broadcast and discovery trait.
 
-use serde::{Serialize, Deserialize};
-use crate::wire::TierId;
 use crate::discovery::Capabilities;
+use crate::wire::TierId;
+use serde::{Deserialize, Serialize};
 
 /// Beacon packet broadcast by peers for discovery.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -15,7 +15,12 @@ pub struct Beacon {
 
 impl Beacon {
     pub fn new(sender: TierId, caps: Capabilities, version: u16, ts: u64) -> Self {
-        Beacon { sender, capabilities: caps, protocol_version: version, timestamp: ts }
+        Beacon {
+            sender,
+            capabilities: caps,
+            protocol_version: version,
+            timestamp: ts,
+        }
     }
 }
 

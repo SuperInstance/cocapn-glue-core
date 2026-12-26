@@ -1,7 +1,7 @@
 //! WireMessage — the core envelope for all cross-tier communication.
 
-use serde::{Serialize, Deserialize};
 use crate::wire::TierId;
+use serde::{Deserialize, Serialize};
 
 /// Buffer trait abstracting heap vs stack storage.
 pub trait Buffer: AsRef<[u8]> + AsMut<[u8]> + Default + Clone {}
