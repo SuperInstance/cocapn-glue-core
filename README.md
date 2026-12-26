@@ -10,7 +10,7 @@ Dual implementation: **Rust crate** (`#![no_std]` + Postcard serialization) for 
 
 | Tier | Target | Memory | Heap |
 |------|--------|--------|------|
-| **Mini** | `thumbv6m-none-eabi` (Cortex-M0+) | 32 KB flash, 4 KB RAM | None (`heapless` only) |
+| **Mini** | `thumbv6m-none-eabi` (Cortex-M0+) | 32 KB flash, 4 KB RAM | An allocator (not tested on this target) |
 | **Std** | `x86_64` / `aarch64` | Any | Full `std` |
 | **Edge** | `aarch64` (Jetson) | Any | `std` + UUID networking |
 | **Thor** | CUDA GPUs | Device memory | GPU UUID prefix |
@@ -19,12 +19,14 @@ Dual implementation: **Rust crate** (`#![no_std]` + Postcard serialization) for 
 
 ## Rust Crate
 
+See crates.io for the current release.
+
 ### Install
 
 ```bash
-cargo add cocapn-glue-core                    # no_std, heapless only
-cargo add cocapn-glue-core --features std     # Vec, Box, LRU cache
-cargo add cocapn-glue-core --features async   # async transport (implies std)
+cargo add cocapn-glue-core                    # no_std, needs an allocator
+cargo add cocapn-glue-core --features std     # LRU tile cache, Config::from_env
+cargo add cocapn-glue-core --features async   # async transport trait (implies std)
 ```
 
 ### Wire Message Envelope
@@ -74,7 +76,7 @@ let err = WireMessage::Error(WireError::BufferOverflow);
 ### Serialization (Postcard)
 
 ```rust
-use cocapn_glue_core::wire::{serialize_message, deserialize_message, WireMessage};
+use cocapn_glue_core::wire::{serialize_message, deserialize_message, Handshake, TierId, WireMessage};
 
 let msg = WireMessage::Handshake(Handshake {
     sender: TierId::from_pid_timestamp(42, 1000),
@@ -101,13 +103,9 @@ let zero = TierId::ZERO;            // [0x00; 8] — null/unset
 
 ### Wire Diagram
 
-```
-Frame format (length-delimited, no sentinel bytes):
-
-┌──────────────────┬──────────────────────────────┐
-│  4 bytes (BE)    │  N bytes                     │
-│  payload length  │  Postcard-serialized message  │
-└──────────────────┴──────────────────────────────┘
+```text
+`serialize_message` returns the Postcard bytes of one message. It adds no
+length prefix; framing is the transport's job.
 
 Message types (Postcard enum, first byte):
 
@@ -123,6 +121,7 @@ TierId: 8 bytes fixed — no heap allocation for the ID itself.
 
 ```rust
 use cocapn_glue_core::discovery::*;
+use cocapn_glue_core::wire::TierId;
 
 // Build a capability bitmask
 let mut caps = Capabilities::none();
@@ -146,8 +145,11 @@ peer.has_capability(Capability::Cuda);  // true
 
 ### Provenance (Merkle Tree over Verification Traces)
 
+The root follows RFC 6962: a leaf node is `SHA-256(0x00 || trace hash)`, an inner node is `SHA-256(0x01 || left || right)`, and a node without a partner moves up unchanged. The empty tree has a zero root. Roots from 0.1 differ. Not audited.
+
 ```rust
 use cocapn_glue_core::provenance::*;
+use cocapn_glue_core::wire::TierId;
 
 // Record constraint verification
 let trace = VerificationTrace::new(
@@ -161,7 +163,7 @@ trace.is_pass();  // true
 let hash: [u8; 32] = trace.hash();       // SHA-256 of the trace
 
 // Build a Merkle tree from multiple traces
-let traces = vec![trace1, trace2, trace3];
+let traces = vec![trace.clone(), trace.clone(), trace];
 let tree = MerkleTree::from_traces(&traces);
 let root: &[u8; 32] = tree.root();       // Merkle root hash
 tree.len();                               // 3 leaves
@@ -172,9 +174,9 @@ tree.len();                               // 3 leaves
 ```rust
 use cocapn_glue_core::plato::*;
 
-let gen = SyncGeneration(1);
-let next = gen.next();                    // SyncGeneration(2)
-next.is_newer_than(gen);                  // true
+let gen_one = SyncGeneration(1);
+let next = gen_one.next();                    // SyncGeneration(2)
+next.is_newer_than(gen_one);                  // true
 
 // Full snapshot
 let snapshot = PlatoSyncPayload::Snapshot {
@@ -240,7 +242,7 @@ For keeper↔fleet communication using msgpack framing.
 
 ### Wire Format (Python)
 
-```
+```text
 Frame: [4-byte length (big-endian)][msgpack payload]
 
 Message types:
@@ -312,7 +314,7 @@ agent.on(MessageType.COMMAND, on_command)
 
 | Flag | Implies | What it enables |
 |------|---------|-----------------|
-| (default) | — | `no_std`, `heapless`, Postcard |
+| (default) | — | `no_std` + `alloc`, Postcard |
 | `std` | — | `Config::from_env()`, `TileCache`, heap types |
 | `async` | `std` | `AsyncTransport` trait |
 | `cuda` | — | CUDA capability flag in discovery |
@@ -322,7 +324,7 @@ agent.on(MessageType.COMMAND, on_command)
 
 ## Architecture
 
-```
+```text
 cocapn-glue-core/
 ├── src/                          # Rust crate
 │   ├── lib.rs                    # Crate root (#![no_std])
@@ -378,3 +380,7 @@ python test_integration.py
 ## License
 
 MIT
+
+## Version history
+
+See [CHANGELOG.md](CHANGELOG.md).

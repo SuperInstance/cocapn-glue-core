@@ -1,8 +1,8 @@
 //! Discovered peer representation.
 
-use serde::{Serialize, Deserialize};
-use crate::wire::TierId;
 use crate::discovery::{Capabilities, Capability};
+use crate::wire::TierId;
+use serde::{Deserialize, Serialize};
 
 /// A peer discovered via beacon broadcast.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

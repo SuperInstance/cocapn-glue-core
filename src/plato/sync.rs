@@ -1,7 +1,7 @@
 //! PLATO sync payload with generation-based delta sync.
 
-use serde::{Serialize, Deserialize};
 use alloc::vec::Vec;
+use serde::{Deserialize, Serialize};
 
 /// Monotonically increasing generation ID for sync ordering.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -11,7 +11,7 @@ impl SyncGeneration {
     pub const ZERO: SyncGeneration = SyncGeneration(0);
 
     pub fn next(&self) -> SyncGeneration {
-        SyncGeneration(self.0 + 1)
+        SyncGeneration(self.0.saturating_add(1))
     }
 
     pub fn is_newer_than(&self, other: SyncGeneration) -> bool {

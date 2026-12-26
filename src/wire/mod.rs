@@ -6,8 +6,8 @@ mod serde;
 mod transport;
 
 pub use addr::TierId;
-pub use message::{WireMessage, WireError, DataChunk, Handshake, Ack};
-pub use transport::Transport;
+pub use message::{Ack, DataChunk, Handshake, WireError, WireMessage};
+pub use serde::{deserialize_message, serialize_message};
 #[cfg(feature = "async")]
 pub use transport::AsyncTransport;
-pub use serde::{serialize_message, deserialize_message};
+pub use transport::Transport;

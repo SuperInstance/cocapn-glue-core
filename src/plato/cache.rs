@@ -1,9 +1,12 @@
 //! LRU tile cache for PLATO sync (std feature only).
 
-use alloc::vec::Vec;
+#[cfg(feature = "std")]
 use crate::plato::SyncGeneration;
+#[cfg(feature = "std")]
+use alloc::vec::Vec;
 
 /// A cached tile entry.
+#[cfg(feature = "std")]
 #[derive(Clone, Debug)]
 pub struct CacheEntry {
     pub generation: SyncGeneration,
@@ -44,6 +47,9 @@ impl TileCache {
     }
 
     pub fn insert(&mut self, room_id: Vec<u8>, generation: SyncGeneration, data: Vec<u8>) {
+        if self.max_entries == 0 {
+            return;
+        }
         if self.entries.len() >= self.max_entries && !self.entries.contains_key(&room_id) {
             // Evict oldest
             if let Some(evict_key) = self.access_order.first().cloned() {
@@ -53,7 +59,8 @@ impl TileCache {
         }
         self.access_order.retain(|k| k != &room_id);
         self.access_order.push(room_id.clone());
-        self.entries.insert(room_id, CacheEntry { generation, data });
+        self.entries
+            .insert(room_id, CacheEntry { generation, data });
     }
 
     pub fn invalidate(&mut self, room_id: &[u8]) {
@@ -74,6 +81,7 @@ impl TileCache {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::vec;
 
     #[test]
     fn cache_insert_get_evict() {

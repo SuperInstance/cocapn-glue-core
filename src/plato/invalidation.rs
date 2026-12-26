@@ -1,8 +1,8 @@
 //! Invalidation protocol for PLATO sync.
 
-use serde::{Serialize, Deserialize};
-use alloc::vec::Vec;
 use crate::plato::SyncGeneration;
+use alloc::vec::Vec;
+use serde::{Deserialize, Serialize};
 
 /// An invalidation notice sent when cached data is stale.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

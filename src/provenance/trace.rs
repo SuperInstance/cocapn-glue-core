@@ -1,10 +1,10 @@
 //! Verification trace — a record of constraint verification.
 
-use serde::{Serialize, Deserialize};
-use sha2::{Sha256, Digest};
-use alloc::vec::Vec;
-use crate::wire::TierId;
 use crate::provenance::merkle::Hash;
+use crate::wire::TierId;
+use alloc::vec::Vec;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 
 /// A verification trace recording the result of a constraint check.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -22,9 +22,19 @@ pub struct VerificationTrace {
 }
 
 impl VerificationTrace {
-    pub fn new(verifier: TierId, trace_id: u64, constraint_hash: Vec<u8>, result: u32, ts: u64) -> Self {
+    pub fn new(
+        verifier: TierId,
+        trace_id: u64,
+        constraint_hash: Vec<u8>,
+        result: u32,
+        ts: u64,
+    ) -> Self {
         VerificationTrace {
-            verifier, trace_id, constraint_hash, result, timestamp: ts,
+            verifier,
+            trace_id,
+            constraint_hash,
+            result,
+            timestamp: ts,
         }
     }
 

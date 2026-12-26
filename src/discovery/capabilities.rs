@@ -1,6 +1,6 @@
 //! Capability bitmask for fleet discovery.
 
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
 
 /// Individual capabilities a peer may advertise.
 #[repr(u32)]
@@ -8,9 +8,9 @@ use serde::{Serialize, Deserialize};
 pub enum Capability {
     NoStd = 1 << 0,
     Async = 1 << 1,
-    Cuda  = 1 << 2,
+    Cuda = 1 << 2,
     Plato = 1 << 3,
-    Ffi   = 1 << 4,
+    Ffi = 1 << 4,
     Python = 1 << 5,
 }
 

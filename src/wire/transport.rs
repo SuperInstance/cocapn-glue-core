@@ -11,7 +11,7 @@ pub trait Transport {
 
 /// Async transport trait (requires `async` feature).
 #[cfg(feature = "async")]
-#[async_trait::async_trait]
+#[allow(async_fn_in_trait)]
 pub trait AsyncTransport {
     type Error;
     async fn send(&mut self, msg: &WireMessage) -> Result<(), Self::Error>;

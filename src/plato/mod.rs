@@ -1,10 +1,10 @@
 //! PLATO sync — generation-based delta sync, tile cache, invalidation.
 
-mod sync;
 mod cache;
 mod invalidation;
+mod sync;
 
-pub use sync::{PlatoSyncPayload, SyncGeneration};
 #[cfg(feature = "std")]
-pub use cache::TileCache;
+pub use cache::{CacheEntry, TileCache};
 pub use invalidation::InvalidationNotice;
+pub use sync::{PlatoSyncPayload, SyncGeneration};

@@ -1,8 +1,8 @@
 //! Merkle tree over verification traces using SHA-256.
 
-use sha2::{Sha256, Digest};
-use alloc::vec::Vec;
 use crate::provenance::VerificationTrace;
+use alloc::vec::Vec;
+use sha2::{Digest, Sha256};
 
 /// SHA-256 hash output.
 pub type Hash = [u8; 32];
@@ -25,7 +25,10 @@ impl MerkleTree {
     /// Build from raw leaf hashes.
     pub fn from_hashes(hashes: Vec<Hash>) -> Self {
         let root = Self::compute_root(&hashes);
-        MerkleTree { leaves: hashes, root }
+        MerkleTree {
+            leaves: hashes,
+            root,
+        }
     }
 
     /// Empty tree with a zero root.
@@ -55,37 +58,41 @@ impl MerkleTree {
         self.leaves.get(index)
     }
 
+    /// The rule (as in RFC 6962): a leaf node is `H(0x00 || leaf)`, an inner
+    /// node is `H(0x01 || left || right)`, and a node without a partner moves
+    /// up unchanged. No leaf is ever repeated.
     fn compute_root(leaves: &[Hash]) -> Hash {
         if leaves.is_empty() {
             return [0u8; 32];
         }
-        if leaves.len() == 1 {
-            return leaves[0];
-        }
-
-        let mut layer: Vec<Hash> = leaves.to_vec();
+        let mut layer: Vec<Hash> = leaves.iter().map(hash_leaf).collect();
         while layer.len() > 1 {
-            let mut next = Vec::new();
-            let mut i = 0;
-            while i < layer.len() {
-                let left = layer[i];
-                let right = if i + 1 < layer.len() { layer[i + 1] } else { left };
-                next.push(hash_pair(&left, &right));
-                i += 2;
-            }
-            layer = next;
+            layer = layer
+                .chunks(2)
+                .map(|pair| match pair {
+                    [left, right] => hash_pair(left, right),
+                    _ => pair[0],
+                })
+                .collect();
         }
         layer[0]
     }
 }
 
+fn hash_leaf(leaf: &Hash) -> Hash {
+    let mut hasher = Sha256::new();
+    hasher.update([0u8]);
+    hasher.update(leaf);
+    hasher.finalize().into()
+}
+
 /// Hash a pair of nodes.
 fn hash_pair(a: &Hash, b: &Hash) -> Hash {
     let mut hasher = Sha256::new();
+    hasher.update([1u8]);
     hasher.update(a);
     hasher.update(b);
-    let result: [u8; 32] = hasher.finalize().into();
-    result
+    hasher.finalize().into()
 }
 
 #[cfg(test)]
@@ -105,7 +112,7 @@ mod tests {
         let leaf = [0xAB; 32];
         let tree = MerkleTree::from_hashes(vec![leaf]);
         assert_eq!(tree.len(), 1);
-        assert_eq!(*tree.root(), leaf);
+        assert_eq!(*tree.root(), hash_leaf(&leaf));
     }
 
     #[test]
@@ -114,7 +121,7 @@ mod tests {
         let b = [0xBB; 32];
         let tree = MerkleTree::from_hashes(vec![a, b]);
         assert_eq!(tree.len(), 2);
-        assert_eq!(*tree.root(), hash_pair(&a, &b));
+        assert_eq!(*tree.root(), hash_pair(&hash_leaf(&a), &hash_leaf(&b)));
     }
 
     #[test]

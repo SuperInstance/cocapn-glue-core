@@ -61,11 +61,7 @@ fn capabilities_bitmask() {
 fn discovered_peer_has_capability() {
     let mut caps = discovery::Capabilities::none();
     caps.set(discovery::Capability::Plato);
-    let peer = discovery::DiscoveredPeer::new(
-        wire::TierId::from_pid_timestamp(10, 20),
-        caps,
-        1,
-    );
+    let peer = discovery::DiscoveredPeer::new(wire::TierId::from_pid_timestamp(10, 20), caps, 1);
     assert!(peer.has_capability(discovery::Capability::Plato));
     assert!(!peer.has_capability(discovery::Capability::Async));
 }
@@ -82,7 +78,8 @@ fn beacon_serialization_roundtrip() {
         sender: beacon.sender,
         capabilities: beacon.capabilities.raw(),
         protocol_version: beacon.protocol_version,
-    })).unwrap();
+    }))
+    .unwrap();
     let back = wire::deserialize_message(&bytes).unwrap();
     if let wire::WireMessage::Handshake(hs) = back {
         assert_eq!(hs.capabilities, beacon.capabilities.raw());
@@ -109,9 +106,10 @@ fn plato_sync_payload_roundtrip() {
         to_gen: plato::SyncGeneration(2),
         patch: vec![0xFF, 0x00],
     };
-    let bytes = wire::serialize_message(&wire::WireMessage::Error(wire::WireError::UnknownTier)).unwrap();
+    let bytes =
+        wire::serialize_message(&wire::WireMessage::Error(wire::WireError::UnknownTier)).unwrap();
     let _ = bytes; // Just checking wire still works alongside plato types
-    // Verify payload accessors
+                   // Verify payload accessors
     assert_eq!(payload.room_id(), &[1, 2, 3]);
     assert_eq!(payload.generation(), plato::SyncGeneration(2));
 }

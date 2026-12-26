@@ -1,9 +1,9 @@
 //! Fleet discovery — peers, capabilities, beacons.
 
-mod peer;
-mod capabilities;
 mod beacon;
+mod capabilities;
+mod peer;
 
-pub use peer::DiscoveredPeer;
-pub use capabilities::{Capabilities, Capability};
 pub use beacon::{Beacon, Discovery};
+pub use capabilities::{Capabilities, Capability};
+pub use peer::DiscoveredPeer;
