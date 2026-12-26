@@ -5,6 +5,6 @@ mod invalidation;
 mod sync;
 
 #[cfg(feature = "std")]
-pub use cache::TileCache;
+pub use cache::{CacheEntry, TileCache};
 pub use invalidation::InvalidationNotice;
 pub use sync::{PlatoSyncPayload, SyncGeneration};

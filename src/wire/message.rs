@@ -3,11 +3,6 @@
 use crate::wire::TierId;
 use serde::{Deserialize, Serialize};
 
-/// Buffer trait abstracting heap vs stack storage.
-pub trait Buffer: AsRef<[u8]> + AsMut<[u8]> + Default + Clone {}
-impl<const N: usize> Buffer for heapless::Vec<u8, N> {}
-impl Buffer for alloc::vec::Vec<u8> {}
-
 /// Handshake payload exchanged on connection establishment.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Handshake {

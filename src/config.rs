@@ -29,6 +29,15 @@ impl Default for Config {
     }
 }
 
+/// Exactly 16 hex digits.
+#[cfg(feature = "std")]
+fn parse_tier_id(s: &str) -> Option<[u8; 8]> {
+    if s.len() != 16 || !s.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    u64::from_str_radix(s, 16).ok().map(u64::to_be_bytes)
+}
+
 #[cfg(feature = "std")]
 impl Config {
     /// Load configuration from environment variables.
@@ -37,16 +46,7 @@ impl Config {
         Config {
             tier_id_bytes: env::var("GLUE_TIER_ID")
                 .ok()
-                .and_then(|s| hex::decode(s).ok())
-                .and_then(|v| {
-                    if v.len() == 8 {
-                        let mut arr = [0u8; 8];
-                        arr.copy_from_slice(&v);
-                        Some(arr)
-                    } else {
-                        None
-                    }
-                })
+                .and_then(|s| parse_tier_id(&s))
                 .unwrap_or([0; 8]),
             protocol_version: env::var("GLUE_PROTOCOL_VERSION")
                 .ok()
@@ -64,6 +64,28 @@ impl Config {
                 .ok()
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(1000),
+        }
+    }
+}
+
+#[cfg(all(test, feature = "std"))]
+mod tests {
+    use super::parse_tier_id;
+
+    #[test]
+    fn tier_id_is_sixteen_hex_digits() {
+        assert_eq!(
+            parse_tier_id("0102030405060a0F"),
+            Some([1, 2, 3, 4, 5, 6, 10, 15])
+        );
+        for bad in [
+            "",
+            "01",
+            "+102030405060708",
+            "01020304050607080",
+            "0102030405060é0",
+        ] {
+            assert_eq!(parse_tier_id(bad), None, "{bad}");
         }
     }
 }

@@ -10,7 +10,11 @@ pub fn serialize_message(msg: &WireMessage) -> Result<Vec<u8>, postcard::Error> 
 
 /// Deserialize a WireMessage from bytes via Postcard.
 pub fn deserialize_message(bytes: &[u8]) -> Result<WireMessage, postcard::Error> {
-    postcard::from_bytes(bytes)
+    let (msg, rest) = postcard::take_from_bytes(bytes)?;
+    if !rest.is_empty() {
+        return Err(postcard::Error::DeserializeBadEncoding);
+    }
+    Ok(msg)
 }
 
 // Fixed-size serialization removed due to postcard/heapless version conflict.
@@ -20,7 +24,6 @@ pub fn deserialize_message(bytes: &[u8]) -> Result<WireMessage, postcard::Error>
 mod tests {
     use super::*;
     use crate::wire::{Handshake, TierId, WireError};
-    use alloc::vec;
 
     #[test]
     fn roundtrip_handshake() {
